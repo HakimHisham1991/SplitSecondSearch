@@ -723,30 +723,64 @@ public partial class MainWindow : Window
 
     void ShowAbout(object sender, RoutedEventArgs e)
     {
-        var text = "SplitSecondSearch " + ProductVersion + "\n\nInstant file search from a local index. Startup loads the saved database and does not scan the disks. Add folders such as C:\\ or D:\\ under Options, Indexes, and the scan runs when you click OK.\n\nThe program is one self-contained exe. No network connection is required.\n\nDatabase: " + PortablePaths.CatalogFile(_app.Settings) + "\n\n" + MitLicense;
-        var box = new System.Windows.Controls.TextBox
-        {
-            Text = text,
-            IsReadOnly = true,
-            TextWrapping = System.Windows.TextWrapping.Wrap,
-            VerticalScrollBarVisibility = System.Windows.Controls.ScrollBarVisibility.Auto,
-            FontFamily = new System.Windows.Media.FontFamily("Segoe UI"),
-            FontSize = 14,
-            Padding = new System.Windows.Thickness(16),
-            BorderThickness = new System.Windows.Thickness(0),
-            Background = System.Windows.Media.Brushes.White
-        };
-        new Window
+        var window = new Window
         {
             Title = "About SplitSecondSearch",
             Icon = AppIcon.Image,
-            Content = box,
-            Width = 640,
-            Height = 520,
+            Width = 560,
+            Height = 480,
             Owner = this,
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            ResizeMode = ResizeMode.NoResize,
             ShowInTaskbar = false
-        }.ShowDialog();
+        };
+        var close = new Button
+        {
+            Content = "Close",
+            Width = 88,
+            Height = 26,
+            IsDefault = true,
+            IsCancel = true,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            Margin = new Thickness(16, 12, 16, 16)
+        };
+        close.Click += (_, _) => window.DialogResult = true;
+        var name = new TextBlock
+        {
+            Text = "SplitSecondSearch",
+            FontSize = 22,
+            FontWeight = FontWeights.Bold,
+            Margin = new Thickness(16, 16, 16, 0)
+        };
+        var versionLine = new TextBlock
+        {
+            Text = "Version " + ProductVersion,
+            FontSize = 14,
+            Margin = new Thickness(16, 8, 16, 12)
+        };
+        var license = new TextBox
+        {
+            Text = MitLicense.Trim(),
+            IsReadOnly = true,
+            AcceptsReturn = true,
+            TextWrapping = TextWrapping.Wrap,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+            FontFamily = new FontFamily("Segoe UI"),
+            FontSize = 13,
+            Padding = new Thickness(8, 6, 8, 6),
+            Margin = new Thickness(16, 0, 16, 0)
+        };
+        DockPanel.SetDock(close, Dock.Bottom);
+        DockPanel.SetDock(name, Dock.Top);
+        DockPanel.SetDock(versionLine, Dock.Top);
+        var root = new DockPanel();
+        root.Children.Add(close);
+        root.Children.Add(name);
+        root.Children.Add(versionLine);
+        root.Children.Add(license);
+        window.Content = root;
+        window.ShowDialog();
     }
 
     const string MitLicense = """

@@ -6,6 +6,6 @@
     <RootNamespace>SplitSecondSearch</RootNamespace>
     <AssemblyName>SplitSecondSearch.Core</AssemblyName>
     <Description>Index and search engine for SplitSecondSearch</Description>
-    <Version>1.0.6</Version>
+    <Version>1.0.7</Version>
   </PropertyGroup>
 </Project>

@@ -10,7 +10,7 @@
     <AssemblyName>SplitSecondSearch</AssemblyName>
     <ApplicationTitle>SplitSecondSearch</ApplicationTitle>
     <Product>SplitSecondSearch</Product>
-    <Version>1.0.6</Version>
+    <Version>1.0.7</Version>
     <Description>Instant file search</Description>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>..\ICON\SplitSecondSearch.ico</ApplicationIcon>

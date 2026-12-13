@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.0.7] - 2026-12-13
+
+### Changed
+- About shows the program name, the version, the MIT License in a scrolling box, and a Close button.
+
 ## [1.0.6] - 2026-12-13
 
 ### Added
@@ -52,6 +57,7 @@
 - A self-contained `release` folder that runs without installing .NET.
 - The application icon from `src\ICON\SplitSecondSearch.ico` on the exe, the window, and the tray.
 
+[1.0.7]: https://github.com/compare/v1.0.6...v1.0.7
 [1.0.6]: https://github.com/compare/v1.0.5...v1.0.6
 [1.0.5]: https://github.com/compare/v1.0.4...v1.0.5
 [1.0.4]: https://github.com/compare/v1.0.3...v1.0.4

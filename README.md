@@ -1,6 +1,6 @@
 # SplitSecondSearch
 
-**Current version:** 1.0.6
+**Current version:** 1.0.7
 
 SplitSecondSearch is a Windows desktop program for finding files and folders from a local index. You type, and the list filters as you type. The search covers only the folders you add. Opening the program loads the saved index and does not scan the disks.
 
