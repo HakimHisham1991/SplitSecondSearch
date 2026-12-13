@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SplitSecondSearch.App/SplitSecondSearch.App.csproj" />
+    <Project Path="src/SplitSecondSearch.Core/SplitSecondSearch.Core.csproj" />
+    <Project Path="src/SplitSecondSearch.Tests/SplitSecondSearch.Tests.csproj" />
+  </Folder>
+</Solution>

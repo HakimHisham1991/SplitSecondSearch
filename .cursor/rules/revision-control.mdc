@@ -1,0 +1,42 @@
+---
+description: Always update semantic version and changelog after any modification
+alwaysApply: true
+---
+
+# Semantic Versioning + Changelog Policy
+
+**MANDATORY** — After completing ANY change (feature, bug fix, UI update, refactoring, etc.):
+
+### Step-by-Step Requirements:
+
+1. **Determine version bump** (Semantic Versioning):
+   - **MAJOR** (e.g., 1.0.0 → 2.0.0): Breaking changes, major UI redesign, database schema changes
+   - **MINOR** (e.g., 1.2.0 → 1.3.0): New features, significant improvements
+   - **PATCH** (e.g., 1.2.3 → 1.2.4): Bug fixes, small tweaks, UI polish
+
+2. **Update ALL version sources** (keep in sync):
+   - `src/SplitSecondSearch.Core/SplitSecondSearch.Core.csproj` (`<Version>`)
+   - `src/SplitSecondSearch.App/SplitSecondSearch.App.csproj` (`<Version>`)
+   - `src/SplitSecondSearch.App/app.manifest` (`assemblyIdentity` version, four parts, such as `1.0.1.0`)
+   - `README.md` — **Current version** line at top
+   - `CHANGELOG.md` — new section with date, Added / Changed / Fixed bullets
+   - The About box reads the App assembly version. Do not hardcode a second number there.
+
+3. **Do this as the FINAL step** before declaring the task complete. Republish `release\` when the portable exe is part of the change, so the exe version matches.
+
+### CHANGELOG format
+
+```markdown
+## [X.Y.Z] - YYYY-MM-DD
+
+### Added
+- …
+
+### Changed
+- …
+
+### Fixed
+- …
+```
+
+Add compare link at bottom: `[X.Y.Z]: https://github.com/compare/vPREV...vX.Y.Z`

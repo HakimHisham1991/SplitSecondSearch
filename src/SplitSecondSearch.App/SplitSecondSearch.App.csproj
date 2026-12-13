@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <RootNamespace>SplitSecondSearch</RootNamespace>
+    <AssemblyName>SplitSecondSearch</AssemblyName>
+    <ApplicationTitle>SplitSecondSearch</ApplicationTitle>
+    <Product>SplitSecondSearch</Product>
+    <Version>1.0.1</Version>
+    <Description>Instant file search</Description>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\ICON\SplitSecondSearch.ico</ApplicationIcon>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <NoWarn>$(NoWarn);WFO0003</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="..\ICON\SplitSecondSearch.ico" Link="SplitSecondSearch.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\SplitSecondSearch.Core\SplitSecondSearch.Core.csproj" />
+  </ItemGroup>
+</Project>

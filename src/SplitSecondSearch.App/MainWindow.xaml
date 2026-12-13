@@ -1,0 +1,159 @@
+<Window x:Class="SplitSecondSearch.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:SplitSecondSearch"
+        Title="SplitSecondSearch"
+        Width="1100" Height="680"
+        MinWidth="760" MinHeight="420"
+        Background="{StaticResource PanelBrush}"
+        FontFamily="Segoe UI"
+        FontSize="13"
+        PreviewKeyDown="OnWindowKeyDown"
+        Closing="OnClosing"
+        Activated="OnActivated">
+  <Window.Resources>
+    <DataTemplate x:Key="NameTemplate">
+      <StackPanel Orientation="Horizontal">
+        <TextBlock FontFamily="Segoe MDL2 Assets" Text="{Binding Glyph}" Width="16" Margin="0,0,6,0"
+                   Foreground="{Binding IconBrush}" VerticalAlignment="Center" />
+        <local:HighlightText SourceText="{Binding Name}" Start="{Binding MatchStart}" Length="{Binding MatchLength}"
+                             Foreground="{Binding NameBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+      </StackPanel>
+    </DataTemplate>
+  </Window.Resources>
+  <DockPanel>
+    <Menu DockPanel.Dock="Top" Background="White">
+      <MenuItem Header="_File">
+        <MenuItem Header="_New window" Click="NewWindow" />
+        <MenuItem Header="_Load file list…" Click="LoadFileList" />
+        <MenuItem Header="_Export results…" Click="ExportResults" />
+        <Separator />
+        <MenuItem Header="E_xit" Click="ExitApp" />
+      </MenuItem>
+      <MenuItem Header="_Edit">
+        <MenuItem Header="Copy _full name" InputGestureText="Ctrl+C" Click="CopyFullName" />
+        <MenuItem Header="Copy _path" InputGestureText="Ctrl+Shift+C" Click="CopyPath" />
+        <MenuItem Header="Copy as _CSV" Click="CopyCsv" />
+        <Separator />
+        <MenuItem Header="Select _all" InputGestureText="Ctrl+A" Click="SelectAll" />
+        <MenuItem Header="_Invert selection" Click="InvertSelection" />
+        <Separator />
+        <MenuItem Header="_Rename" InputGestureText="F2" Click="RenameSelected" />
+        <MenuItem Header="_Delete" InputGestureText="Del" Click="DeleteSelected" />
+        <MenuItem Header="_Properties" InputGestureText="Alt+Enter" Click="PropertiesSelected" />
+      </MenuItem>
+      <MenuItem Header="_View">
+        <MenuItem x:Name="MenuStatus" Header="_Status bar" IsCheckable="True" Click="ToggleViewOption" />
+        <MenuItem x:Name="MenuOnTop" Header="Always on _top" IsCheckable="True" Click="ToggleViewOption" />
+        <MenuItem x:Name="MenuHighlight" Header="_Highlight search terms" IsCheckable="True" Click="ToggleViewOption" />
+        <Separator />
+        <MenuItem x:Name="MenuColumns" Header="_Columns" />
+        <MenuItem Header="Zoom _in" InputGestureText="Ctrl+Plus" Click="ZoomIn" />
+        <MenuItem Header="Zoom _out" InputGestureText="Ctrl+Minus" Click="ZoomOut" />
+        <MenuItem Header="_Reset zoom" Click="ZoomReset" />
+        <Separator />
+        <MenuItem Header="_Refresh index" InputGestureText="F5" Click="RefreshIndex" />
+      </MenuItem>
+      <MenuItem Header="_Search">
+        <MenuItem x:Name="MenuMatchCase" Header="Match _case" IsCheckable="True" Click="ToggleSearchOption" />
+        <MenuItem x:Name="MenuWholeWord" Header="Match _whole word" IsCheckable="True" Click="ToggleSearchOption" />
+        <MenuItem x:Name="MenuMatchPath" Header="Match _path" IsCheckable="True" Click="ToggleSearchOption" />
+        <MenuItem x:Name="MenuRegex" Header="Enable _regex" IsCheckable="True" Click="ToggleSearchOption" />
+        <MenuItem x:Name="MenuDiacritics" Header="Match _diacritics" IsCheckable="True" Click="ToggleSearchOption" />
+        <MenuItem x:Name="MenuFastAscii" Header="_Fast ASCII search" IsCheckable="True" Click="ToggleSearchOption" />
+        <MenuItem x:Name="MenuPathSeparator" Header="Match path when the query has a _separator" IsCheckable="True" Click="ToggleSearchOption" />
+        <MenuItem x:Name="MenuSearchAsYouType" Header="Search as you _type" IsCheckable="True" Click="ToggleSearchOption" />
+        <MenuItem x:Name="MenuHideEmpty" Header="_Hide results when the search is empty" IsCheckable="True" Click="ToggleSearchOption" />
+        <Separator />
+        <MenuItem Header="Show search _history" InputGestureText="Ctrl+Down" Click="ShowHistory" />
+      </MenuItem>
+      <MenuItem Header="_Bookmarks">
+        <MenuItem Header="_Add bookmark…" Click="AddBookmark" />
+        <MenuItem Header="_Organize bookmarks…" Click="OrganizeBookmarks" />
+        <Separator x:Name="BookmarkSeparator" />
+      </MenuItem>
+      <MenuItem Header="_Tools">
+        <MenuItem Header="_Options…" Click="OpenOptions" />
+        <MenuItem Header="_Rebuild index" Click="RefreshIndex" />
+        <MenuItem Header="_Stop indexing" Click="StopIndex" />
+        <Separator />
+        <MenuItem x:Name="MenuHttp" Header="Enable _HTTP search" IsCheckable="True" Click="ToggleHttp" />
+        <MenuItem Header="Open _database folder" Click="OpenDataFolder" />
+        <MenuItem Header="Index _log" Click="ShowLog" />
+      </MenuItem>
+      <MenuItem Header="_Help">
+        <MenuItem Header="_Search syntax" Click="ShowSyntax" />
+        <MenuItem Header="_About SplitSecondSearch" Click="ShowAbout" />
+      </MenuItem>
+    </Menu>
+
+    <Border DockPanel.Dock="Top" Background="White" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1" Padding="10,8">
+      <DockPanel>
+        <ComboBox x:Name="FilterBox" DockPanel.Dock="Right" Width="160" Margin="8,0,0,0" VerticalAlignment="Center" />
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+          <ToggleButton x:Name="CaseButton" Style="{StaticResource SearchToggle}" Content="Case" ToolTip="Match case" Click="OnToggleButton" />
+          <ToggleButton x:Name="WordButton" Style="{StaticResource SearchToggle}" Content="Word" ToolTip="Match whole word" Click="OnToggleButton" />
+          <ToggleButton x:Name="PathButton" Style="{StaticResource SearchToggle}" Content="Path" ToolTip="Match path" Click="OnToggleButton" />
+          <ToggleButton x:Name="RegexButton" Style="{StaticResource SearchToggle}" Content="Regex" ToolTip="Enable regex" Click="OnToggleButton" />
+        </StackPanel>
+        <Grid>
+          <TextBox x:Name="SearchBox" FontSize="16" Padding="8,6" VerticalContentAlignment="Center"
+                   BorderBrush="{StaticResource LineBrush}" TextChanged="OnSearchChanged" />
+          <TextBlock x:Name="SearchHint" Text="Search names, paths, ext:, size:, dm:…" Margin="12,0,0,0"
+                     Foreground="#8A9099" VerticalAlignment="Center" IsHitTestVisible="False" />
+        </Grid>
+      </DockPanel>
+    </Border>
+
+    <StatusBar x:Name="Status" DockPanel.Dock="Bottom" Background="#E8EAED">
+      <StatusBarItem>
+        <TextBlock x:Name="ResultText" />
+      </StatusBarItem>
+      <Separator />
+      <StatusBarItem>
+        <TextBlock x:Name="IndexText" />
+      </StatusBarItem>
+      <Separator />
+      <StatusBarItem>
+        <TextBlock x:Name="TimeText" />
+      </StatusBarItem>
+    </StatusBar>
+
+    <ListView x:Name="Results" Background="White" BorderThickness="0"
+              VirtualizingPanel.IsVirtualizing="True"
+              VirtualizingPanel.VirtualizationMode="Recycling"
+              VirtualizingPanel.ScrollUnit="Pixel"
+              VirtualizingPanel.CacheLengthUnit="Page"
+              VirtualizingPanel.CacheLength="1,1"
+              ScrollViewer.CanContentScroll="True"
+              ScrollViewer.IsDeferredScrollingEnabled="False"
+              SelectionMode="Extended"
+              MouseDoubleClick="OpenSelected"
+              PreviewMouseLeftButtonDown="OnResultMouseDown"
+              PreviewMouseMove="OnResultMouseMove"
+              GridViewColumnHeader.Click="OnColumnClick">
+      <ListView.ItemContainerStyle>
+        <Style TargetType="ListViewItem">
+          <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+          <Setter Property="Padding" Value="4,2" />
+          <EventSetter Event="RequestBringIntoView" Handler="OnResultBringIntoView" />
+        </Style>
+      </ListView.ItemContainerStyle>
+      <ListView.ContextMenu>
+        <ContextMenu>
+          <MenuItem Header="Open" Click="OpenSelected" />
+          <MenuItem Header="Open path" Click="RevealSelected" />
+          <MenuItem Header="Copy full name" Click="CopyFullName" />
+          <MenuItem Header="Copy path" Click="CopyPath" />
+          <Separator />
+          <MenuItem Header="Rename" Click="RenameSelected" />
+          <MenuItem Header="Delete" Click="DeleteSelected" />
+          <MenuItem Header="Properties" Click="PropertiesSelected" />
+        </ContextMenu>
+      </ListView.ContextMenu>
+      <ListView.View>
+        <GridView x:Name="Grid" />
+      </ListView.View>
+    </ListView>
+  </DockPanel>
+</Window>

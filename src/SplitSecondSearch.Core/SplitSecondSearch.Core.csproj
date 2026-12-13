@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>SplitSecondSearch</RootNamespace>
+    <AssemblyName>SplitSecondSearch.Core</AssemblyName>
+    <Description>Index and search engine for SplitSecondSearch</Description>
+    <Version>1.0.1</Version>
+  </PropertyGroup>
+</Project>

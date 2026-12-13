@@ -1,0 +1,11 @@
+C:\Users\Public\Documents\SplitSecondSearch\SplitSecondSearch\src\SplitSecondSearch.Core\obj\Release\net10.0-windows\SplitSecondSearch.Core.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Public\Documents\SplitSecondSearch\SplitSecondSearch\src\SplitSecondSearch.Core\obj\Release\net10.0-windows\SplitSecondSearch.Core.AssemblyInfoInputs.cache
+C:\Users\Public\Documents\SplitSecondSearch\SplitSecondSearch\src\SplitSecondSearch.Core\obj\Release\net10.0-windows\SplitSecondSearch.Core.AssemblyInfo.cs
+C:\Users\Public\Documents\SplitSecondSearch\SplitSecondSearch\src\SplitSecondSearch.Core\obj\Release\net10.0-windows\SplitSecondSearch.Core.csproj.CoreCompileInputs.cache
+C:\Users\Public\Documents\SplitSecondSearch\SplitSecondSearch\src\SplitSecondSearch.Core\bin\Release\net10.0-windows\SplitSecondSearch.Core.deps.json
+C:\Users\Public\Documents\SplitSecondSearch\SplitSecondSearch\src\SplitSecondSearch.Core\bin\Release\net10.0-windows\SplitSecondSearch.Core.dll
+C:\Users\Public\Documents\SplitSecondSearch\SplitSecondSearch\src\SplitSecondSearch.Core\bin\Release\net10.0-windows\SplitSecondSearch.Core.pdb
+C:\Users\Public\Documents\SplitSecondSearch\SplitSecondSearch\src\SplitSecondSearch.Core\obj\Release\net10.0-windows\SplitSecondSearch.Core.dll
+C:\Users\Public\Documents\SplitSecondSearch\SplitSecondSearch\src\SplitSecondSearch.Core\obj\Release\net10.0-windows\refint\SplitSecondSearch.Core.dll
+C:\Users\Public\Documents\SplitSecondSearch\SplitSecondSearch\src\SplitSecondSearch.Core\obj\Release\net10.0-windows\SplitSecondSearch.Core.pdb
+C:\Users\Public\Documents\SplitSecondSearch\SplitSecondSearch\src\SplitSecondSearch.Core\obj\Release\net10.0-windows\ref\SplitSecondSearch.Core.dll
