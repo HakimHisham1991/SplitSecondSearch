@@ -124,7 +124,7 @@
               VirtualizingPanel.VirtualizationMode="Recycling"
               VirtualizingPanel.ScrollUnit="Pixel"
               VirtualizingPanel.CacheLengthUnit="Page"
-              VirtualizingPanel.CacheLength="1,1"
+              VirtualizingPanel.CacheLength="0.5,0.5"
               ScrollViewer.CanContentScroll="True"
               ScrollViewer.IsDeferredScrollingEnabled="False"
               SelectionMode="Extended"
@@ -135,7 +135,9 @@
       <ListView.ItemContainerStyle>
         <Style TargetType="ListViewItem">
           <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-          <Setter Property="Padding" Value="4,2" />
+          <Setter Property="Padding" Value="4,1" />
+          <Setter Property="Height" Value="24" />
+          <Setter Property="FocusVisualStyle" Value="{x:Null}" />
           <EventSetter Event="RequestBringIntoView" Handler="OnResultBringIntoView" />
         </Style>
       </ListView.ItemContainerStyle>

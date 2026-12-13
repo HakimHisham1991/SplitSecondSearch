@@ -24,8 +24,8 @@
     "D:\\"
   ],
   "FileLists": [],
-  "RunInBackground": true,
-  "ShowTray": true,
+  "RunInBackground": false,
+  "ShowTray": false,
   "SingleInstance": true,
   "CloseOnExecute": false,
   "AlwaysOnTop": false,
@@ -41,7 +41,7 @@
   "SearchHistoryDays": 90,
   "RunHistoryEnabled": true,
   "Filter": "Everything",
-  "SortColumn": "Name",
+  "SortColumn": "Path",
   "SortAscending": true,
   "VisibleColumns": [
     "Name",
@@ -49,11 +49,26 @@
     "Size",
     "DateModified"
   ],
-  "WindowLeft": 189,
-  "WindowTop": 200,
-  "WindowWidth": 1558,
+  "WindowLeft": 235,
+  "WindowTop": 185,
+  "WindowWidth": 1503,
   "WindowHeight": 680,
   "WindowMaximized": false,
-  "Bookmarks": [],
-  "SearchHistory": []
+  "Bookmarks": [
+    {
+      "Name": "\u0022C:\\Program Files\\Siemens\u0022",
+      "Query": "\u0022C:\\Program Files\\Siemens\u0022 ",
+      "MatchCase": false,
+      "WholeWord": false,
+      "MatchPath": false,
+      "Regex": false,
+      "MatchDiacritics": false
+    }
+  ],
+  "SearchHistory": [
+    {
+      "Query": "\u0022C:\\Program Files\\Siemens\u0022 ",
+      "UtcTicks": 639327457406882669
+    }
+  ]
 }

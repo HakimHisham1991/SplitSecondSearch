@@ -7,9 +7,9 @@
   "targets": {
     ".NETCoreApp,Version=v10.0": {},
     ".NETCoreApp,Version=v10.0/win-x64": {
-      "SplitSecondSearch/1.0.1": {
+      "SplitSecondSearch/1.0.5": {
         "dependencies": {
-          "SplitSecondSearch.Core": "1.0.1",
+          "SplitSecondSearch.Core": "1.0.5",
           "runtimepack.Microsoft.NETCore.App.Runtime.win-x64": "10.0.7",
           "runtimepack.Microsoft.WindowsDesktop.App.Runtime.win-x64": "10.0.7"
         },
@@ -997,18 +997,18 @@
           }
         }
       },
-      "SplitSecondSearch.Core/1.0.1": {
+      "SplitSecondSearch.Core/1.0.5": {
         "runtime": {
           "SplitSecondSearch.Core.dll": {
-            "assemblyVersion": "1.0.1.0",
-            "fileVersion": "1.0.1.0"
+            "assemblyVersion": "1.0.5.0",
+            "fileVersion": "1.0.5.0"
           }
         }
       }
     }
   },
   "libraries": {
-    "SplitSecondSearch/1.0.1": {
+    "SplitSecondSearch/1.0.5": {
       "type": "project",
       "serviceable": false,
       "sha512": ""
@@ -1023,7 +1023,7 @@
       "serviceable": false,
       "sha512": ""
     },
-    "SplitSecondSearch.Core/1.0.1": {
+    "SplitSecondSearch.Core/1.0.5": {
       "type": "project",
       "serviceable": false,
       "sha512": ""

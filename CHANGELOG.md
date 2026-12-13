@@ -1,5 +1,26 @@
 # Changelog
 
+## [1.0.5] - 2026-12-13
+
+### Changed
+- Search stays responsive on a large index. A query such as `C:\DOWNLOAD\` or a short name returns without walking every path on the UI thread, and ordinary file writes no longer refresh the whole list.
+
+## [1.0.4] - 2026-12-13
+
+### Fixed
+- A path such as `C:\DOWNLOAD\` searches that folder the way Everything does. `C:\DOWNLOAD\` stays inside that folder, `C:` searches the whole drive, and quotes no longer drop the backslashes.
+- A search result is shown even when the index refreshes before the previous search finishes.
+
+## [1.0.3] - 2026-12-13
+
+### Changed
+- **Run in the background** and **Show the tray icon** are off by default. Closing the window quits unless both are turned on.
+
+## [1.0.2] - 2026-12-13
+
+### Changed
+- The portable release is one self-contained `SplitSecondSearch.exe`. It does not need a .NET install. Settings and the index stay in the `Database` folder next to that exe.
+
 ## [1.0.1] - 2026-12-09
 
 ### Fixed
@@ -26,5 +47,9 @@
 - A self-contained `release` folder that runs without installing .NET.
 - The application icon from `src\ICON\SplitSecondSearch.ico` on the exe, the window, and the tray.
 
+[1.0.5]: https://github.com/compare/v1.0.4...v1.0.5
+[1.0.4]: https://github.com/compare/v1.0.3...v1.0.4
+[1.0.3]: https://github.com/compare/v1.0.2...v1.0.3
+[1.0.2]: https://github.com/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/compare/v1.0.0

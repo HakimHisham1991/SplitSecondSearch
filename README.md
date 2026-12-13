@@ -1,10 +1,10 @@
 # SplitSecondSearch
 
-**Current version:** 1.0.1
+**Current version:** 1.0.5
 
 SplitSecondSearch is a Windows desktop program for finding files and folders from a local index. You type, and the list filters as you type. The search covers only the folders you add. Opening the program loads the saved index and does not scan the disks.
 
-The portable build is a folder. Copy it and run `SplitSecondSearch.exe`. It does not need an installer or a network connection.
+The portable build is one exe, `release\SplitSecondSearch.exe`. Copy that file and run it. It does not need an installer, a .NET install, or a network connection.
 
 ## Index
 
@@ -39,7 +39,7 @@ A space means AND. `|` means OR. `!` excludes the next term. Quotes search for a
 | `runcount:>2` | Times the file has been opened from this program |
 | `regex:^rep` | A regular expression on the name |
 
-The toolbar switches are **Case**, **Word**, **Path**, and **Regex**. Fast ASCII search is on by default, so an ASCII query does not fold accents. Turn it off, and leave **Match diacritics** off, to treat `café` and `cafe` as the same name. A backslash in a term searches the path when **Match path when the query has a separator** is on.
+The toolbar switches are **Case**, **Word**, **Path**, and **Regex**. Fast ASCII search is on by default, so an ASCII query does not fold accents. Turn it off, and leave **Match diacritics** off, to treat `café` and `cafe` as the same name. A backslash searches the full path: `C:\DOWNLOAD\` finds what is inside that folder, and `C:` finds that drive. Quotes keep the backslashes.
 
 The box beside the search field limits the list to Everything, Files, Folders, Audio, Video, Documents, Images, Archives, Executables, or files modified today.
 
@@ -53,7 +53,7 @@ Columns are Name, Path, Size, Extension, Type, Date modified, Date created, Date
 
 Bookmarks keep a query and its match switches. Search history is under Ctrl+Down. The run count increases when you open a file from the list.
 
-The default hotkey is Ctrl+Shift+F. Closing the window leaves the program in the tray when **Run in the background** and **Show the tray icon** are on. **File → Exit**, or Exit on the tray menu, quits.
+The default hotkey is Ctrl+Shift+F. **Run in the background** and **Show the tray icon** are off by default, so closing the window quits. Turn both on and closing the window leaves the program in the tray. **File → Exit**, or Exit on the tray menu, quits.
 
 **Tools → Options → HTTP** can turn on a search page at `http://127.0.0.1:8080/`. It listens only on this computer, shows at most 500 rows, and does not download files. It is off by default.
 
@@ -74,20 +74,20 @@ A second launch with the same instance name focuses the window that is already o
 | Use | What you need |
 |---|---|
 | Build from source | Windows, and the .NET 10 SDK |
-| Run `release\SplitSecondSearch.exe` | 64-bit Windows. The .NET runtime is already in that folder. |
+| Run `release\SplitSecondSearch.exe` | 64-bit Windows. The .NET runtime is inside the exe. |
 
 ## Portable copy
 
-The folder to copy is `release`, next to this README. Run:
+Run:
 
 `release\SplitSecondSearch.exe`
 
-Copy the whole folder. `SplitSecondSearch.exe` needs the DLLs beside it, including `coreclr.dll`. Do not copy the exe on its own.
+That file is the whole program. Settings and the index are created in a `Database` folder next to the exe, not inside the temporary folder the runtime unpacks. Copy the exe to move the program. Copy the `Database` folder with it if you want to keep the index.
 
-Build that folder from source with:
+Build it from source with:
 
 ```bat
-dotnet publish src\SplitSecondSearch.App\SplitSecondSearch.App.csproj -c Release -r win-x64 --self-contained true -o release
+dotnet publish src\SplitSecondSearch.App\SplitSecondSearch.App.csproj -p:PublishProfile=Portable
 ```
 
 ## Run from source
@@ -100,7 +100,7 @@ The program is:
 
 `src\SplitSecondSearch.App\bin\Release\net10.0-windows\SplitSecondSearch.exe`
 
-That copy uses the .NET 10 desktop runtime installed on the machine. The `release` folder does not.
+That copy uses the .NET 10 desktop runtime installed on the machine. `release\SplitSecondSearch.exe` does not.
 
 ## Files written on this PC
 
@@ -126,7 +126,8 @@ Settings always stay next to the exe, so a custom database folder can be found a
 | `src\SplitSecondSearch.Core` | Catalog, USN journal, search language, database file |
 | `src\SplitSecondSearch.Tests` | Console checks for search, the catalog file, and folder indexing |
 | `src\ICON\SplitSecondSearch.ico` | Icon embedded in the exe, the window, and the tray |
-| `release\` | Self-contained 64-bit build |
+| `src\SplitSecondSearch.App\Properties\PublishProfiles\Portable.pubxml` | Single-file publish into `release\` |
+| `release\SplitSecondSearch.exe` | Self-contained 64-bit program |
 | `CHANGELOG.md` | What this version contains |
 
 ## Version history

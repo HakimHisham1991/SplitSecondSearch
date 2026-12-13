@@ -1,0 +1,68 @@
+---
+description: Publish the desktop app as one offline self-contained exe in release
+alwaysApply: true
+---
+
+# Portable single-file exe
+
+**MANDATORY** when shipping the desktop app. The release build is one self-contained `win-x64` exe. The machine that runs it does not need a .NET install, and the program does not use the network.
+
+`<Name>` is the app name in PascalCase. The exe is `release\<Name>.exe`.
+
+## Publish profile
+
+Save this as `src/<Name>.App/Properties/PublishProfiles/Portable.pubxml`:
+
+```xml
+<Project>
+  <PropertyGroup>
+    <Configuration>Release</Configuration>
+    <Platform>Any CPU</Platform>
+    <PublishDir>$(MSBuildThisFileDirectory)..\..\..\..\release\</PublishDir>
+    <PublishProtocol>FileSystem</PublishProtocol>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+    <CopyOutputSymbolsToPublishDirectory>false</CopyOutputSymbolsToPublishDirectory>
+    <AllowedReferenceRelatedFileExtensions>.xml</AllowedReferenceRelatedFileExtensions>
+  </PropertyGroup>
+</Project>
+```
+
+`PublishDir` is four levels up from the profile file, so the output is the repo-root `release\` folder. Do not commit `release\`.
+
+In the App project, delete leftover symbols after publish:
+
+```xml
+<Target Name="RemovePublishSymbols" AfterTargets="Publish">
+  <ItemGroup>
+    <PublishSymbol Include="$(PublishDir)**\*.pdb" />
+  </ItemGroup>
+  <Delete Files="@(PublishSymbol)" />
+</Target>
+```
+
+Publish with:
+
+```
+dotnet publish src/<Name>.App/<Name>.App.csproj -p:PublishProfile=Portable
+```
+
+## Files beside the exe
+
+A single-file exe unpacks into a temp folder. `AppContext.BaseDirectory` is that temp folder. Read and write settings, logs, and other files next to the real exe with `Environment.ProcessPath`.
+
+Ship only the files that must sit beside the exe as content, and keep them out of the bundle:
+
+```xml
+<Content Include="Samples\*.bru" CopyToPublishDirectory="Always" ExcludeFromSingleFile="true" />
+```
+
+## Check before finishing
+
+`release\` contains `<Name>.exe` and the sidecar files only. No extra dlls and no pdb. The exe file version matches the App `<Version>`.

@@ -78,7 +78,7 @@ public sealed class SyntaxWindow : Window
         Wildcards: * is any text, ? is one character.
 
         Case, Word, Path, and Regex on the toolbar match the same options as Everything.
-        A backslash in a term searches the path when "match path when the query has a separator" is on.
+        A backslash searches the full path. C:\DOWNLOAD\ finds files and folders inside that folder, and does not match C:\DOWNLOADS. C: finds everything on that drive. Quotes keep the backslashes.
         Fast ASCII compares ASCII text without folding accents. Turn it off, and leave Match diacritics off, to treat café and cafe as the same name.
 
         ext:pdf
@@ -113,7 +113,7 @@ public sealed class SyntaxWindow : Window
 
         Enter opens the selected item. Ctrl+Enter opens its folder. Ctrl+C copies the full name. Ctrl+Shift+C copies the folder. F2 renames. Delete moves the item to the Recycle Bin. F5 rebuilds the index. Esc clears the search.
 
-        The index is SplitSecondSearch.db in the Database folder beside SplitSecondSearch.exe, unless Options points it somewhere else. Copy the release folder to move the program. It does not need a network connection or a separate runtime install.
+        The index is SplitSecondSearch.db in the Database folder beside SplitSecondSearch.exe, unless Options points it somewhere else. Copy that exe to move the program. The database stays beside it. It does not need a network connection or a separate runtime install.
         """;
 }
 

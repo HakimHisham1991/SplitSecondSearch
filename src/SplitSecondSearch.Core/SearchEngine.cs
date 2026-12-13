@@ -23,6 +23,7 @@ public sealed class SearchHit
     public string? Highlight { get; init; }
     public string? Error { get; init; }
     public bool Truncated { get; init; }
+    public bool Cancelled { get; init; }
     public long ElapsedMilliseconds { get; init; }
     public int Count => Ids.Length;
 }
@@ -43,7 +44,7 @@ public static class Searcher
         "Modified today"
     ];
 
-    public static SearchHit Search(CatalogView view, string? query, SearchOptions options, int limit = int.MaxValue)
+    public static SearchHit Search(CatalogView view, string? query, SearchOptions options, int limit = int.MaxValue, CancellationToken cancel = default)
     {
         var clock = System.Diagnostics.Stopwatch.StartNew();
         options ??= new SearchOptions();
@@ -70,19 +71,99 @@ public static class Searcher
             return new SearchHit { Error = ex.Message, ElapsedMilliseconds = clock.ElapsedMilliseconds };
         }
 
-        var preset = options.Preset ?? "Everything";
-        var ids = new List<int>();
-        var truncated = false;
-        var scan = new Scan(view, options);
-        var items = view.Items;
-        for (var i = 0; i < items.Length; i++)
+        var collected = Collect(view, pred, options, limit, cancel, out var truncated);
+        clock.Stop();
+        if (cancel.IsCancellationRequested)
+            return new SearchHit { Cancelled = true, ElapsedMilliseconds = clock.ElapsedMilliseconds };
+        return new SearchHit
         {
+            Ids = collected,
+            Highlight = highlight,
+            Truncated = truncated,
+            ElapsedMilliseconds = clock.ElapsedMilliseconds
+        };
+    }
+
+    static int[] Collect(CatalogView view, Pred pred, SearchOptions options, int limit, CancellationToken cancel, out bool truncated)
+    {
+        truncated = false;
+        if (pred is TermPred term && term.TrySimple(options, out var needle, out var usePath, out var ignoreCase))
+            return FastCollect(view, needle, usePath, ignoreCase, options, limit, cancel, out truncated);
+        var items = view.Items;
+        if (limit != int.MaxValue || items.Length < 32768)
+        {
+            var single = new List<int>();
+            truncated = CollectRange(view, pred, options, 0, items.Length, limit, cancel, single);
+            return single.ToArray();
+        }
+
+        var workers = Math.Max(1, Environment.ProcessorCount - 1);
+        var chunk = (items.Length + workers - 1) / workers;
+        var parts = new List<int>[workers];
+        Parallel.For(0, workers, worker =>
+        {
+            var start = worker * chunk;
+            if (start >= items.Length || cancel.IsCancellationRequested)
+                return;
+            var end = Math.Min(items.Length, start + chunk);
+            var local = new List<int>();
+            CollectRange(view, pred, options, start, end, int.MaxValue, cancel, local);
+            parts[worker] = local;
+        });
+        if (cancel.IsCancellationRequested)
+            return [];
+        var count = 0;
+        foreach (var part in parts)
+        {
+            if (part != null)
+                count += part.Count;
+        }
+
+        var ids = new int[count];
+        var cursor = 0;
+        foreach (var part in parts)
+        {
+            if (part == null)
+                continue;
+            part.CopyTo(ids, cursor);
+            cursor += part.Count;
+        }
+
+        return ids;
+    }
+
+    static bool CollectRange(CatalogView view, Pred pred, SearchOptions options, int start, int end, int limit, CancellationToken cancel, List<int> ids)
+    {
+        var preset = options.Preset ?? "Everything";
+        var hideHidden = options.ExcludeHidden;
+        var hideSystem = options.ExcludeSystem;
+        var items = view.Items;
+        if (pred is TruePred && preset == "Everything" && !hideHidden && !hideSystem)
+        {
+            for (var i = start; i < end; i++)
+            {
+                if ((i & 8191) == 0 && cancel.IsCancellationRequested)
+                    return false;
+                if (!items[i].IsDeleted && ids.Count < limit)
+                    ids.Add(i);
+                else if (ids.Count >= limit)
+                    return true;
+            }
+
+            return false;
+        }
+
+        var scan = new Scan(view, options);
+        for (var i = start; i < end; i++)
+        {
+            if ((i & 2047) == 0 && cancel.IsCancellationRequested)
+                return false;
             var item = items[i];
             if (item.IsDeleted)
                 continue;
-            if (options.ExcludeHidden && (item.Attributes & FileAttributes.Hidden) != 0)
+            if (hideHidden && (item.Attributes & FileAttributes.Hidden) != 0)
                 continue;
-            if (options.ExcludeSystem && (item.Attributes & FileAttributes.System) != 0)
+            if (hideSystem && (item.Attributes & FileAttributes.System) != 0)
                 continue;
             if (!PresetAllows(item, preset))
                 continue;
@@ -90,22 +171,11 @@ public static class Searcher
             if (!pred.Match(scan))
                 continue;
             if (ids.Count >= limit)
-            {
-                truncated = true;
-                break;
-            }
-
+                return true;
             ids.Add(i);
         }
 
-        clock.Stop();
-        return new SearchHit
-        {
-            Ids = ids.ToArray(),
-            Highlight = highlight,
-            Truncated = truncated,
-            ElapsedMilliseconds = clock.ElapsedMilliseconds
-        };
+        return false;
     }
 
     public static int Compare(CatalogView view, int leftId, int rightId, string column, bool ascending, Func<string, int>? runCount)
@@ -277,6 +347,90 @@ public static class Searcher
     static readonly HashSet<string> Images = new(StringComparer.OrdinalIgnoreCase) { "jpg", "jpeg", "png", "gif", "bmp", "webp", "tif", "tiff", "svg", "ico" };
     static readonly HashSet<string> Archives = new(StringComparer.OrdinalIgnoreCase) { "zip", "7z", "rar", "tar", "gz" };
     static readonly HashSet<string> Executables = new(StringComparer.OrdinalIgnoreCase) { "exe", "com", "bat", "cmd", "msi" };
+
+    static int[] FastCollect(CatalogView view, string needle, bool usePath, bool ignoreCase, SearchOptions options, int limit, CancellationToken cancel, out bool truncated)
+    {
+        truncated = false;
+        var packed = view.Packed();
+        var items = view.Items;
+        var preset = options.Preset ?? "Everything";
+        var plain = preset == "Everything" && !options.ExcludeHidden && !options.ExcludeSystem;
+        var dirHit = usePath ? packed.DirectoryHits(needle, ignoreCase) : null;
+        if (limit != int.MaxValue || items.Length < 32768)
+        {
+            var single = new List<int>();
+            truncated = FastRange(packed, items, needle, usePath, ignoreCase, plain, preset, options, dirHit, 0, items.Length, limit, cancel, single);
+            return single.ToArray();
+        }
+
+        var workers = Math.Max(1, Environment.ProcessorCount - 1);
+        var chunk = (items.Length + workers - 1) / workers;
+        var parts = new List<int>[workers];
+        Parallel.For(0, workers, worker =>
+        {
+            var start = worker * chunk;
+            if (start >= items.Length || cancel.IsCancellationRequested)
+                return;
+            var end = Math.Min(items.Length, start + chunk);
+            var local = new List<int>();
+            FastRange(packed, items, needle, usePath, ignoreCase, plain, preset, options, dirHit, start, end, int.MaxValue, cancel, local);
+            parts[worker] = local;
+        });
+        if (cancel.IsCancellationRequested)
+            return [];
+        var count = 0;
+        foreach (var part in parts)
+        {
+            if (part != null)
+                count += part.Count;
+        }
+
+        var ids = new int[count];
+        var cursor = 0;
+        foreach (var part in parts)
+        {
+            if (part == null)
+                continue;
+            part.CopyTo(ids, cursor);
+            cursor += part.Count;
+        }
+
+        return ids;
+    }
+
+    static bool FastRange(PackedText packed, FileItem[] items, string needle, bool usePath, bool ignoreCase, bool plain, string preset, SearchOptions options, bool[]? dirHit, int start, int end, int limit, CancellationToken cancel, List<int> ids)
+    {
+        var drive = needle.Length == 2 && needle[1] == ':' && char.IsLetter(needle[0]);
+        for (var i = start; i < end; i++)
+        {
+            if ((i & 8191) == 0 && cancel.IsCancellationRequested)
+                return false;
+            if (items[i].IsDeleted)
+                continue;
+            if (!plain)
+            {
+                if (options.ExcludeHidden && (items[i].Attributes & FileAttributes.Hidden) != 0)
+                    continue;
+                if (options.ExcludeSystem && (items[i].Attributes & FileAttributes.System) != 0)
+                    continue;
+                if (!PresetAllows(items[i], preset))
+                    continue;
+            }
+
+            var match = drive
+                ? packed.OnDrive(i, needle[0], ignoreCase)
+                : usePath
+                    ? packed.PathHas(i, needle, ignoreCase, dirHit)
+                    : packed.NameHas(i, needle, ignoreCase);
+            if (!match)
+                continue;
+            if (ids.Count >= limit)
+                return true;
+            ids.Add(i);
+        }
+
+        return false;
+    }
 }
 
 static class QueryParser
@@ -348,13 +502,6 @@ static class QueryParser
                 var sb = new StringBuilder();
                 while (i < query.Length && query[i] != '"')
                 {
-                    if (query[i] == '\\' && i + 1 < query.Length)
-                    {
-                        sb.Append(query[i + 1]);
-                        i += 2;
-                        continue;
-                    }
-
                     sb.Append(query[i]);
                     i++;
                 }
@@ -637,6 +784,8 @@ sealed class TermPred : Pred
     public override bool Match(Scan scan)
     {
         var ignoreCase = !(CaseOverride ?? scan.Options.MatchCase);
+        if (IsDriveRoot(_text))
+            return DriveMatches(scan.Directory, _text[0], ignoreCase);
         var whole = WholeOverride ?? scan.Options.WholeWord;
         var usePath = ForcePath || (!ForceName && (scan.Options.MatchPath ||
             (scan.Options.MatchPathOnSeparator && (_text.Contains('\\') || _text.Contains('/')))));
@@ -648,9 +797,45 @@ sealed class TermPred : Pred
             : usePath ? scan.Path : scan.Name;
         if (fold)
             needle = usePath ? _folded.Replace('/', '\\') : _folded;
+        if (usePath && !_glob && !(whole && !_quoted))
+        {
+            var dir = fold ? scan.FoldedDirectory : scan.Directory;
+            var name = fold ? scan.FoldedName : scan.Name;
+            return TextMatch.PathContains(dir, name, needle, ignoreCase);
+        }
+
         if (_glob)
             return TextMatch.Glob(hay, needle, ignoreCase);
         return TextMatch.Contains(hay, needle, ignoreCase, whole && !_quoted);
+    }
+
+    public bool TrySimple(SearchOptions options, out string needle, out bool usePath, out bool ignoreCase)
+    {
+        needle = "";
+        usePath = false;
+        ignoreCase = true;
+        if (_glob || options.MatchDiacritics || !options.FastAscii)
+            return false;
+        var whole = WholeOverride ?? options.WholeWord;
+        if (whole && !_quoted)
+            return false;
+        ignoreCase = !(CaseOverride ?? options.MatchCase);
+        usePath = ForcePath || (!ForceName && (options.MatchPath ||
+            (options.MatchPathOnSeparator && (_text.Contains('\\') || _text.Contains('/')))));
+        needle = usePath ? _text.Replace('/', '\\') : _text;
+        return TextMatch.IsAscii(needle);
+    }
+
+    static bool IsDriveRoot(string text) =>
+        text.Length == 2 && text[1] == ':' && char.IsLetter(text[0]);
+
+    static bool DriveMatches(string path, char drive, bool ignoreCase)
+    {
+        if (path.Length < 2 || path[1] != ':')
+            return false;
+        return ignoreCase
+            ? char.ToUpperInvariant(path[0]) == char.ToUpperInvariant(drive)
+            : path[0] == drive;
     }
 }
 
@@ -897,6 +1082,181 @@ sealed class RegexPred : Pred
     }
 }
 
+sealed class PackedText
+{
+    readonly char[] _names;
+    readonly int[] _nameAt;
+    readonly char[] _dirs;
+    readonly int[] _dirAt;
+    readonly int[] _dirOf;
+
+    PackedText(char[] names, int[] nameAt, char[] dirs, int[] dirAt, int[] dirOf)
+    {
+        _names = names;
+        _nameAt = nameAt;
+        _dirs = dirs;
+        _dirAt = dirAt;
+        _dirOf = dirOf;
+    }
+
+    public static PackedText Build(CatalogView view)
+    {
+        var items = view.Items;
+        var directories = view.Directories;
+        var nameAt = new int[items.Length + 1];
+        var nameChars = 0;
+        for (var i = 0; i < items.Length; i++)
+            nameChars += items[i].Name.Length;
+        var names = new char[nameChars];
+        var cursor = 0;
+        var dirOf = new int[items.Length];
+        for (var i = 0; i < items.Length; i++)
+        {
+            nameAt[i] = cursor;
+            var name = items[i].Name;
+            name.CopyTo(0, names, cursor, name.Length);
+            cursor += name.Length;
+            dirOf[i] = items[i].DirectoryId;
+        }
+
+        nameAt[items.Length] = cursor;
+        var dirAt = new int[directories.Length + 1];
+        var dirChars = 0;
+        for (var i = 0; i < directories.Length; i++)
+            dirChars += directories[i].Length;
+        var dirs = new char[dirChars];
+        cursor = 0;
+        for (var i = 0; i < directories.Length; i++)
+        {
+            dirAt[i] = cursor;
+            var dir = directories[i];
+            dir.CopyTo(0, dirs, cursor, dir.Length);
+            cursor += dir.Length;
+        }
+
+        dirAt[directories.Length] = cursor;
+        return new PackedText(names, nameAt, dirs, dirAt, dirOf);
+    }
+
+    public bool[] DirectoryHits(string needle, bool ignoreCase)
+    {
+        var count = _dirAt.Length - 1;
+        var hit = new bool[count];
+        var folder = needle.Length > 1 && needle[^1] == '\\' ? needle.AsSpan(0, needle.Length - 1) : ReadOnlySpan<char>.Empty;
+        var comparison = ignoreCase ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+        for (var i = 0; i < count; i++)
+        {
+            var at = _dirAt[i];
+            var len = _dirAt[i + 1] - at;
+            var span = _dirs.AsSpan(at, len);
+            if (span.Contains(needle, comparison) || (folder.Length > 0 && span.Equals(folder, comparison)))
+                hit[i] = true;
+        }
+
+        return hit;
+    }
+
+    public bool NameHas(int item, string needle, bool ignoreCase)
+    {
+        var at = _nameAt[item];
+        return Has(_names, at, _nameAt[item + 1] - at, needle, ignoreCase);
+    }
+
+    public bool OnDrive(int item, char drive, bool ignoreCase)
+    {
+        if (!Slice(item, out _, out _, out var dirAt, out var dirLen) || dirLen < 2)
+            return false;
+        if (_dirs[dirAt + 1] != ':')
+            return false;
+        return ignoreCase
+            ? char.ToUpperInvariant(_dirs[dirAt]) == char.ToUpperInvariant(drive)
+            : _dirs[dirAt] == drive;
+    }
+
+    public bool PathHas(int item, string needle, bool ignoreCase, bool[]? dirHit)
+    {
+        if (!Slice(item, out var nameAt, out var nameLen, out var dirAt, out var dirLen))
+            dirLen = 0;
+        var dir = _dirOf[item];
+        if (dirHit != null && (uint)dir < (uint)dirHit.Length && dirHit[dir])
+            return true;
+        if (needle.IndexOf('\\') < 0)
+            return Has(_names, nameAt, nameLen, needle, ignoreCase);
+        var slash = needle.LastIndexOf('\\');
+        if (slash < 0 || slash == needle.Length - 1)
+            return false;
+        return Starts(_names, nameAt, nameLen, needle, slash + 1, ignoreCase) &&
+               Ends(_dirs, dirAt, dirLen, needle, 0, slash, ignoreCase);
+    }
+
+    bool Slice(int item, out int nameAt, out int nameLen, out int dirAt, out int dirLen)
+    {
+        nameAt = _nameAt[item];
+        nameLen = _nameAt[item + 1] - nameAt;
+        var dir = _dirOf[item];
+        if ((uint)dir >= (uint)(_dirAt.Length - 1))
+        {
+            dirAt = 0;
+            dirLen = 0;
+            return false;
+        }
+
+        dirAt = _dirAt[dir];
+        dirLen = _dirAt[dir + 1] - dirAt;
+        return true;
+    }
+
+    static bool Has(char[] text, int at, int len, string needle, bool ignoreCase)
+    {
+        if (needle.Length == 0)
+            return true;
+        if (len < needle.Length)
+            return false;
+        var comparison = ignoreCase ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+        return text.AsSpan(at, len).Contains(needle, comparison);
+    }
+
+    static bool Ends(char[] text, int at, int len, string needle, int needleAt, int needleLen, bool ignoreCase)
+    {
+        if (needleLen > len)
+            return false;
+        for (var i = 0; i < needleLen; i++)
+        {
+            if (!Same(text[at + len - needleLen + i], needle[needleAt + i], ignoreCase))
+                return false;
+        }
+
+        return true;
+    }
+
+    static bool Starts(char[] text, int at, int len, string needle, int needleAt, bool ignoreCase)
+    {
+        var needleLen = needle.Length - needleAt;
+        if (needleLen > len)
+            return false;
+        for (var i = 0; i < needleLen; i++)
+        {
+            if (!Same(text[at + i], needle[needleAt + i], ignoreCase))
+                return false;
+        }
+
+        return true;
+    }
+
+    static bool Same(char left, char right, bool ignoreCase)
+    {
+        if (left == right)
+            return true;
+        if (!ignoreCase)
+            return false;
+        if ((uint)(left - 'A') <= 25)
+            left = (char)(left + 32);
+        if ((uint)(right - 'A') <= 25)
+            right = (char)(right + 32);
+        return left == right;
+    }
+}
+
 static class TextMatch
 {
     public static bool IsAscii(string text)
@@ -923,6 +1283,30 @@ static class TextMatch
         }
 
         return sb.ToString();
+    }
+
+    public static bool PathContains(string directory, string name, string needle, bool ignoreCase)
+    {
+        if (needle.Length == 0)
+            return true;
+        var comparison = ignoreCase ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+        if (directory.Length > 0 && directory.Contains(needle, comparison))
+            return true;
+        if (name.Length > 0 && name.Contains(needle, comparison))
+            return true;
+        var start = 0;
+        while (start < needle.Length)
+        {
+            var slash = needle.IndexOf('\\', start);
+            if (slash < 0)
+                break;
+            if (directory.EndsWith(needle.AsSpan(0, slash), comparison) &&
+                name.StartsWith(needle.AsSpan(slash + 1), comparison))
+                return true;
+            start = slash + 1;
+        }
+
+        return false;
     }
 
     public static bool Contains(string hay, string needle, bool ignoreCase, bool wholeWord)

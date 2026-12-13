@@ -17,6 +17,8 @@ public partial class MainWindow : Window
     readonly DispatcherTimer _searchTimer;
     readonly bool _restorePlacement;
     int _generation;
+    int _appliedGeneration;
+    CancellationTokenSource? _searchCancel;
     bool _ready;
     bool _syncing;
     bool _exit;
@@ -32,7 +34,7 @@ public partial class MainWindow : Window
         Icon = AppIcon.Image;
         _restorePlacement = _opened++ == 0;
         _app = App.CurrentApp;
-        _searchTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(90) };
+        _searchTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(40) };
         _searchTimer.Tick += (_, _) =>
         {
             _searchTimer.Stop();
@@ -109,7 +111,6 @@ public partial class MainWindow : Window
             return;
         var query = SearchBox.Text;
         var options = _app.Settings.ToSearchOptions();
-        var view = _app.Index.Current.View();
         var generation = ++_generation;
         var column = _app.Settings.SortColumn;
         var ascending = _app.Settings.SortAscending;
@@ -118,42 +119,62 @@ public partial class MainWindow : Window
         var matchCase = options.MatchCase;
         var keepPlace = string.Equals(query, _shownQuery, StringComparison.Ordinal);
         var scrollOffset = keepPlace ? ResultScroll()?.VerticalOffset ?? 0 : 0;
+        _searchCancel?.Cancel();
+        _searchCancel?.Dispose();
+        var cancel = new CancellationTokenSource();
+        _searchCancel = cancel;
+        var token = cancel.Token;
+        var catalog = _app.Index.Current;
         _ = Task.Run(() =>
         {
-            var hit = Searcher.Search(view, query, options);
-            var sort = force || hit.Ids.Length <= 100_000;
-            if (sort && hit.Ids.Length > 1)
-                Array.Sort(hit.Ids, (a, b) => Searcher.Compare(view, a, b, column, ascending, _app.Runs.Get));
-            return (hit, sort);
-        }).ContinueWith(task =>
-        {
-            if (generation != _generation || task.IsCanceled)
-                return;
-            if (task.IsFaulted)
+            var snapshot = catalog.View();
+            var hit = Searcher.Search(snapshot, query, options, cancel: token);
+            var sort = false;
+            if (!hit.Cancelled && hit.Error == null && !token.IsCancellationRequested)
             {
-                ResultText.Text = task.Exception?.GetBaseException().Message ?? "Search failed.";
-                return;
+                sort = force || hit.Ids.Length <= 100_000;
+                if (sort && hit.Ids.Length > 1)
+                    Array.Sort(hit.Ids, (a, b) => Searcher.Compare(snapshot, a, b, column, ascending, _app.Runs.Get));
             }
 
-            var (hit, sorted) = task.Result;
-            _shownQuery = query;
-            Results.ItemsSource = new ResultList(view, hit.Ids, hit.Highlight, matchCase, highlight, _app.Runs);
-            if (!keepPlace)
+            return (hit, snapshot, sort);
+        }).ContinueWith(task =>
+        {
+            Dispatcher.BeginInvoke(() =>
             {
-                if (Results.Items.Count > 0)
-                    Results.SelectedIndex = 0;
-            }
-            else if (scrollOffset > 0)
-            {
-                var restore = scrollOffset;
-                Dispatcher.BeginInvoke(() => ResultScroll()?.ScrollToVerticalOffset(restore), DispatcherPriority.ContextIdle);
-            }
-            ResultText.Text = hit.Error ?? hit.Count.ToString("N0") + " result" + (hit.Count == 1 ? "" : "s");
-            TimeText.Text = hit.ElapsedMilliseconds + " ms" + (sorted ? "" : " · click a column to sort");
-            Title = string.IsNullOrWhiteSpace(query) ? "SplitSecondSearch" : query + " — SplitSecondSearch";
-            if (recordHistory)
-                Remember(query);
-        }, TaskScheduler.FromCurrentSynchronizationContext());
+                if (generation < _appliedGeneration || token.IsCancellationRequested)
+                    return;
+                if (task.IsFaulted)
+                {
+                    ResultText.Text = task.Exception?.GetBaseException().Message ?? "Search failed.";
+                    return;
+                }
+
+                var (hit, snapshot, sorted) = task.Result;
+                if (hit.Cancelled)
+                    return;
+                _appliedGeneration = generation;
+                _shownQuery = query;
+                Results.ItemsSource = new ResultList(snapshot, hit.Ids, hit.Highlight, matchCase, highlight, _app.Runs);
+                if (!keepPlace)
+                {
+                    ResultScroll()?.ScrollToVerticalOffset(0);
+                    if (Results.Items.Count > 0)
+                        Results.SelectedIndex = 0;
+                    Dispatcher.BeginInvoke(() => ResultScroll()?.ScrollToVerticalOffset(0), DispatcherPriority.ContextIdle);
+                }
+                else if (scrollOffset > 0)
+                {
+                    var restore = scrollOffset;
+                    Dispatcher.BeginInvoke(() => ResultScroll()?.ScrollToVerticalOffset(restore), DispatcherPriority.ContextIdle);
+                }
+                ResultText.Text = hit.Error ?? hit.Count.ToString("N0") + " result" + (hit.Count == 1 ? "" : "s");
+                TimeText.Text = hit.ElapsedMilliseconds + " ms" + (sorted ? "" : " · click a column to sort");
+                Title = string.IsNullOrWhiteSpace(query) ? "SplitSecondSearch" : query + " — SplitSecondSearch";
+                if (recordHistory)
+                    Remember(query);
+            }, DispatcherPriority.Background);
+        });
     }
 
     void Remember(string query)
@@ -703,7 +724,7 @@ public partial class MainWindow : Window
     void ShowAbout(object sender, RoutedEventArgs e)
     {
         MessageBox.Show(this,
-            "SplitSecondSearch " + ProductVersion + "\n\nInstant file search from a local index. Startup loads the saved database and does not scan the disks. Add folders such as C:\\ or D:\\ under Options, Indexes, and the scan runs when you click OK.\n\nThe release folder is self-contained. No network connection is required.\n\nDatabase: " + PortablePaths.CatalogFile(_app.Settings),
+            "SplitSecondSearch " + ProductVersion + "\n\nInstant file search from a local index. Startup loads the saved database and does not scan the disks. Add folders such as C:\\ or D:\\ under Options, Indexes, and the scan runs when you click OK.\n\nThe program is one self-contained exe. No network connection is required.\n\nDatabase: " + PortablePaths.CatalogFile(_app.Settings),
             "About SplitSecondSearch",
             MessageBoxButton.OK,
             MessageBoxImage.Information);

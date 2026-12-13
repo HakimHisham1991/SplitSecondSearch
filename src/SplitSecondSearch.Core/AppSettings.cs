@@ -42,8 +42,8 @@ public sealed class AppSettings
     ];
     public List<string> FolderIndexes { get; set; } = [];
     public List<string> FileLists { get; set; } = [];
-    public bool RunInBackground { get; set; } = true;
-    public bool ShowTray { get; set; } = true;
+    public bool RunInBackground { get; set; }
+    public bool ShowTray { get; set; }
     public bool SingleInstance { get; set; } = true;
     public bool CloseOnExecute { get; set; }
     public bool AlwaysOnTop { get; set; }
@@ -91,7 +91,16 @@ public sealed class AppSettings
 
 public static class PortablePaths
 {
-    public static string AppRoot => AppContext.BaseDirectory;
+    public static string AppRoot
+    {
+        get
+        {
+            var exe = Environment.ProcessPath;
+            if (string.IsNullOrEmpty(exe))
+                return AppContext.BaseDirectory;
+            return Path.GetDirectoryName(exe) ?? AppContext.BaseDirectory;
+        }
+    }
     public static string DefaultDatabaseDirectory => Path.Combine(AppRoot, "Database");
     public static string SettingsPath => Path.Combine(DefaultDatabaseDirectory, "settings.json");
     public static string RunCountsPath => Path.Combine(DefaultDatabaseDirectory, "run-counts.json");

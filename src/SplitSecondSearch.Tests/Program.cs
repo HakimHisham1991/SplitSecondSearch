@@ -37,6 +37,8 @@ static class Program
         yield return ("exclude rules", ExcludeRules);
         yield return ("directory walk", DirectoryWalk);
         yield return ("no automatic volumes", NoAutomaticVolumes);
+        yield return ("background and tray off", BackgroundAndTrayOff);
+        yield return ("path search", PathSearch);
     }
 
     static void AndOrNot()
@@ -180,6 +182,31 @@ static class Program
         {
             Directory.Delete(root, true);
         }
+    }
+
+    static void PathSearch()
+    {
+        var catalog = new LiveCatalog();
+        Add(catalog, @"C:\DOWNLOAD", true);
+        Add(catalog, @"C:\DOWNLOAD\a.txt", false, 10);
+        Add(catalog, @"C:\DOWNLOAD\sub\b.txt", false, 10);
+        Add(catalog, @"C:\DOWNLOADS\c.txt", false, 10);
+        Add(catalog, @"D:\DOWNLOAD\d.txt", false, 10);
+        Add(catalog, @"C:\photo.jpg", false, 10);
+        var view = catalog.View();
+        Expect(Names(view, @"C:\DOWNLOAD\"), "a.txt", "b.txt");
+        Expect(Names(view, "\"C:\\DOWNLOAD\\\""), "a.txt", "b.txt");
+        Expect(Names(view, @"C:\DOWNLOAD"), "DOWNLOAD", "a.txt", "b.txt", "c.txt");
+        Expect(Names(view, "C:"), "DOWNLOAD", "a.txt", "b.txt", "c.txt", "photo.jpg");
+        Expect(Names(view, "D:"), "d.txt");
+        Expect(Names(view, "!C:"), "d.txt");
+    }
+
+    static void BackgroundAndTrayOff()
+    {
+        var settings = new AppSettings();
+        if (settings.RunInBackground || settings.ShowTray)
+            throw new Exception("background or tray is on by default");
     }
 
     static void NoAutomaticVolumes()

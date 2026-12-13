@@ -2,7 +2,7 @@
   "version": 3,
   "targets": {
     "net10.0-windows7.0": {
-      "SplitSecondSearch.Core/1.0.0": {
+      "SplitSecondSearch.Core/1.0.4": {
         "type": "project",
         "framework": ".NETCoreApp,Version=v10.0",
         "compile": {
@@ -15,7 +15,7 @@
     }
   },
   "libraries": {
-    "SplitSecondSearch.Core/1.0.0": {
+    "SplitSecondSearch.Core/1.0.4": {
       "type": "project",
       "path": "../SplitSecondSearch.Core/SplitSecondSearch.Core.csproj",
       "msbuildProject": "../SplitSecondSearch.Core/SplitSecondSearch.Core.csproj"
@@ -23,11 +23,11 @@
   },
   "projectFileDependencyGroups": {
     "net10.0-windows7.0": [
-      "SplitSecondSearch.Core >= 1.0.0"
+      "SplitSecondSearch.Core >= 1.0.4"
     ]
   },
   "packageFolders": {
-    "C:\\Users\\User\\AppData\\Local\\Temp\\cursor-sandbox-cache\\26208baf00ec451c785a8e74671617d1\\nuget": {},
+    "C:\\Users\\User\\AppData\\Local\\Temp\\cursor-sandbox-cache\\0855a04c762e5376150488ac2b2b5d32\\nuget": {},
     "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages": {}
   },
   "project": {
@@ -36,7 +36,7 @@
       "projectUniqueName": "C:\\Users\\Public\\Documents\\SplitSecondSearch\\SplitSecondSearch\\src\\SplitSecondSearch.Tests\\SplitSecondSearch.Tests.csproj",
       "projectName": "SplitSecondSearch.Tests",
       "projectPath": "C:\\Users\\Public\\Documents\\SplitSecondSearch\\SplitSecondSearch\\src\\SplitSecondSearch.Tests\\SplitSecondSearch.Tests.csproj",
-      "packagesPath": "C:\\Users\\User\\AppData\\Local\\Temp\\cursor-sandbox-cache\\26208baf00ec451c785a8e74671617d1\\nuget",
+      "packagesPath": "C:\\Users\\User\\AppData\\Local\\Temp\\cursor-sandbox-cache\\0855a04c762e5376150488ac2b2b5d32\\nuget",
       "outputPath": "C:\\Users\\Public\\Documents\\SplitSecondSearch\\SplitSecondSearch\\src\\SplitSecondSearch.Tests\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [

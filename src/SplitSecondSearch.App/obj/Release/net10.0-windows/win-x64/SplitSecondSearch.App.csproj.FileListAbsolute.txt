@@ -2,7 +2,6 @@ C:\Users\Public\Documents\SplitSecondSearch\SplitSecondSearch\src\SplitSecondSea
 C:\Users\Public\Documents\SplitSecondSearch\SplitSecondSearch\src\SplitSecondSearch.App\bin\Release\net10.0-windows\win-x64\SplitSecondSearch.deps.json
 C:\Users\Public\Documents\SplitSecondSearch\SplitSecondSearch\src\SplitSecondSearch.App\bin\Release\net10.0-windows\win-x64\SplitSecondSearch.runtimeconfig.json
 C:\Users\Public\Documents\SplitSecondSearch\SplitSecondSearch\src\SplitSecondSearch.App\bin\Release\net10.0-windows\win-x64\SplitSecondSearch.dll
-C:\Users\Public\Documents\SplitSecondSearch\SplitSecondSearch\src\SplitSecondSearch.App\bin\Release\net10.0-windows\win-x64\SplitSecondSearch.pdb
 C:\Users\Public\Documents\SplitSecondSearch\SplitSecondSearch\src\SplitSecondSearch.App\bin\Release\net10.0-windows\win-x64\Microsoft.CSharp.dll
 C:\Users\Public\Documents\SplitSecondSearch\SplitSecondSearch\src\SplitSecondSearch.App\bin\Release\net10.0-windows\win-x64\Microsoft.VisualBasic.Core.dll
 C:\Users\Public\Documents\SplitSecondSearch\SplitSecondSearch\src\SplitSecondSearch.App\bin\Release\net10.0-windows\win-x64\Microsoft.Win32.Primitives.dll
@@ -251,7 +250,6 @@ C:\Users\Public\Documents\SplitSecondSearch\SplitSecondSearch\src\SplitSecondSea
 C:\Users\Public\Documents\SplitSecondSearch\SplitSecondSearch\src\SplitSecondSearch.App\bin\Release\net10.0-windows\win-x64\vcruntime140_cor3.dll
 C:\Users\Public\Documents\SplitSecondSearch\SplitSecondSearch\src\SplitSecondSearch.App\bin\Release\net10.0-windows\win-x64\wpfgfx_cor3.dll
 C:\Users\Public\Documents\SplitSecondSearch\SplitSecondSearch\src\SplitSecondSearch.App\bin\Release\net10.0-windows\win-x64\SplitSecondSearch.Core.dll
-C:\Users\Public\Documents\SplitSecondSearch\SplitSecondSearch\src\SplitSecondSearch.App\bin\Release\net10.0-windows\win-x64\SplitSecondSearch.Core.pdb
 C:\Users\Public\Documents\SplitSecondSearch\SplitSecondSearch\src\SplitSecondSearch.App\obj\Release\net10.0-windows\win-x64\SplitSecondSearch.App.csproj.AssemblyReference.cache
 C:\Users\Public\Documents\SplitSecondSearch\SplitSecondSearch\src\SplitSecondSearch.App\obj\Release\net10.0-windows\win-x64\App.baml
 C:\Users\Public\Documents\SplitSecondSearch\SplitSecondSearch\src\SplitSecondSearch.App\obj\Release\net10.0-windows\win-x64\MainWindow.g.cs
@@ -268,6 +266,5 @@ C:\Users\Public\Documents\SplitSecondSearch\SplitSecondSearch\src\SplitSecondSea
 C:\Users\Public\Documents\SplitSecondSearch\SplitSecondSearch\src\SplitSecondSearch.App\obj\Release\net10.0-windows\win-x64\SplitSec.1C59E275.Up2Date
 C:\Users\Public\Documents\SplitSecondSearch\SplitSecondSearch\src\SplitSecondSearch.App\obj\Release\net10.0-windows\win-x64\SplitSecondSearch.dll
 C:\Users\Public\Documents\SplitSecondSearch\SplitSecondSearch\src\SplitSecondSearch.App\obj\Release\net10.0-windows\win-x64\refint\SplitSecondSearch.dll
-C:\Users\Public\Documents\SplitSecondSearch\SplitSecondSearch\src\SplitSecondSearch.App\obj\Release\net10.0-windows\win-x64\SplitSecondSearch.pdb
 C:\Users\Public\Documents\SplitSecondSearch\SplitSecondSearch\src\SplitSecondSearch.App\obj\Release\net10.0-windows\win-x64\SplitSecondSearch.App.genruntimeconfig.cache
 C:\Users\Public\Documents\SplitSecondSearch\SplitSecondSearch\src\SplitSecondSearch.App\obj\Release\net10.0-windows\win-x64\ref\SplitSecondSearch.dll

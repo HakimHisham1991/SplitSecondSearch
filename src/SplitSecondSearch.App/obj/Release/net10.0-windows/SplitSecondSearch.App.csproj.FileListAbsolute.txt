@@ -24,3 +24,4 @@ C:\Users\Public\Documents\SplitSecondSearch\SplitSecondSearch\src\SplitSecondSea
 C:\Users\Public\Documents\SplitSecondSearch\SplitSecondSearch\src\SplitSecondSearch.App\obj\Release\net10.0-windows\SplitSecondSearch.pdb
 C:\Users\Public\Documents\SplitSecondSearch\SplitSecondSearch\src\SplitSecondSearch.App\obj\Release\net10.0-windows\SplitSecondSearch.App.genruntimeconfig.cache
 C:\Users\Public\Documents\SplitSecondSearch\SplitSecondSearch\src\SplitSecondSearch.App\obj\Release\net10.0-windows\ref\SplitSecondSearch.dll
+C:\Users\Public\Documents\SplitSecondSearch\SplitSecondSearch\src\SplitSecondSearch.App\obj\Release\net10.0-windows\SplitSecondSearch.App.sourcelink.json

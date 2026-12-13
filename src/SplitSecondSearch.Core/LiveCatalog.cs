@@ -29,6 +29,9 @@ public sealed class CatalogView
     public FileItem[] Items { get; }
     public string Method { get; }
     public DateTime IndexedUtc { get; }
+    PackedText? _packed;
+
+    internal PackedText Packed() => _packed ??= PackedText.Build(this);
 
     public string DirectoryOf(FileItem item)
     {
@@ -48,6 +51,7 @@ public sealed class LiveCatalog
 {
     readonly Dictionary<string, int> _dirIds = new(StringComparer.OrdinalIgnoreCase);
     readonly object _gate = new();
+    CatalogView? _cachedView;
 
     public List<string> Directories { get; } = [];
     public List<FileItem> Items { get; } = [];
@@ -60,13 +64,14 @@ public sealed class LiveCatalog
     {
         lock (_gate)
         {
-            return new CatalogView(
-                Directories.ToArray(),
-                Items.ToArray(),
-                Method,
-                IndexedUtc);
+            if (_cachedView != null)
+                return _cachedView;
+            _cachedView = new CatalogView(Directories.ToArray(), Items.ToArray(), Method, IndexedUtc);
+            return _cachedView;
         }
     }
+
+    void Touch() => _cachedView = null;
 
     public int GetOrAddDirectory(string path) => AddDirectory(NormalizeDir(path));
 
@@ -79,6 +84,7 @@ public sealed class LiveCatalog
         id = Directories.Count;
         Directories.Add(path);
         _dirIds[path] = id;
+        Touch();
         return id;
     }
 
@@ -104,6 +110,7 @@ public sealed class LiveCatalog
             prior.DirectoryId = item.DirectoryId;
             if (item.RunCount > prior.RunCount)
                 prior.RunCount = item.RunCount;
+            Touch();
             return;
         }
 
@@ -111,6 +118,7 @@ public sealed class LiveCatalog
         Items.Add(item);
         PathIndex[fullPath] = index;
         LiveCount++;
+        Touch();
     }
 
     public void MarkDeleted(string fullPath)
@@ -160,6 +168,7 @@ public sealed class LiveCatalog
 
             RetargetDirectories(oldPath, newPath);
             RebuildPathIndex();
+            Touch();
         }
     }
 

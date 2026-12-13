@@ -5,12 +5,12 @@
   },
   "projects": {
     "C:\\Users\\Public\\Documents\\SplitSecondSearch\\SplitSecondSearch\\src\\SplitSecondSearch.App\\SplitSecondSearch.App.csproj": {
-      "version": "1.0.1",
+      "version": "1.0.5",
       "restore": {
         "projectUniqueName": "C:\\Users\\Public\\Documents\\SplitSecondSearch\\SplitSecondSearch\\src\\SplitSecondSearch.App\\SplitSecondSearch.App.csproj",
         "projectName": "SplitSecondSearch",
         "projectPath": "C:\\Users\\Public\\Documents\\SplitSecondSearch\\SplitSecondSearch\\src\\SplitSecondSearch.App\\SplitSecondSearch.App.csproj",
-        "packagesPath": "C:\\Users\\User\\AppData\\Local\\Temp\\cursor-sandbox-cache\\53697be25496647c22839609023dd3a1\\nuget",
+        "packagesPath": "C:\\Users\\User\\AppData\\Local\\Temp\\cursor-sandbox-cache\\0855a04c762e5376150488ac2b2b5d32\\nuget",
         "outputPath": "C:\\Users\\Public\\Documents\\SplitSecondSearch\\SplitSecondSearch\\src\\SplitSecondSearch.App\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
@@ -53,6 +53,14 @@
       "frameworks": {
         "net10.0-windows7.0": {
           "targetAlias": "net10.0-windows",
+          "dependencies": {
+            "Microsoft.NET.ILLink.Tasks": {
+              "suppressParent": "All",
+              "target": "Package",
+              "version": "[10.0.7, )",
+              "autoReferenced": true
+            }
+          },
           "imports": [
             "net461",
             "net462",
@@ -386,12 +394,12 @@
       }
     },
     "C:\\Users\\Public\\Documents\\SplitSecondSearch\\SplitSecondSearch\\src\\SplitSecondSearch.Core\\SplitSecondSearch.Core.csproj": {
-      "version": "1.0.1",
+      "version": "1.0.5",
       "restore": {
         "projectUniqueName": "C:\\Users\\Public\\Documents\\SplitSecondSearch\\SplitSecondSearch\\src\\SplitSecondSearch.Core\\SplitSecondSearch.Core.csproj",
         "projectName": "SplitSecondSearch.Core",
         "projectPath": "C:\\Users\\Public\\Documents\\SplitSecondSearch\\SplitSecondSearch\\src\\SplitSecondSearch.Core\\SplitSecondSearch.Core.csproj",
-        "packagesPath": "C:\\Users\\User\\AppData\\Local\\Temp\\cursor-sandbox-cache\\53697be25496647c22839609023dd3a1\\nuget",
+        "packagesPath": "C:\\Users\\User\\AppData\\Local\\Temp\\cursor-sandbox-cache\\0855a04c762e5376150488ac2b2b5d32\\nuget",
         "outputPath": "C:\\Users\\Public\\Documents\\SplitSecondSearch\\SplitSecondSearch\\src\\SplitSecondSearch.Core\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
@@ -441,20 +449,6 @@
           ],
           "assetTargetFallback": true,
           "warn": true,
-          "downloadDependencies": [
-            {
-              "name": "Microsoft.AspNetCore.App.Runtime.win-x64",
-              "version": "[10.0.7, 10.0.7]"
-            },
-            {
-              "name": "Microsoft.NETCore.App.Runtime.win-x64",
-              "version": "[10.0.7, 10.0.7]"
-            },
-            {
-              "name": "Microsoft.WindowsDesktop.App.Runtime.win-x64",
-              "version": "[10.0.7, 10.0.7]"
-            }
-          ],
           "frameworkReferences": {
             "Microsoft.NETCore.App": {
               "privateAssets": "all"
@@ -735,11 +729,6 @@
             "System.Xml.XPath": "(,4.3.32767]",
             "System.Xml.XPath.XDocument": "(,5.0.32767]"
           }
-        }
-      },
-      "runtimes": {
-        "win-x64": {
-          "#import": []
         }
       }
     }

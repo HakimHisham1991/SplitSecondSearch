@@ -10,7 +10,7 @@
     <AssemblyName>SplitSecondSearch</AssemblyName>
     <ApplicationTitle>SplitSecondSearch</ApplicationTitle>
     <Product>SplitSecondSearch</Product>
-    <Version>1.0.1</Version>
+    <Version>1.0.5</Version>
     <Description>Instant file search</Description>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>..\ICON\SplitSecondSearch.ico</ApplicationIcon>
@@ -27,4 +27,10 @@
   <ItemGroup>
     <ProjectReference Include="..\SplitSecondSearch.Core\SplitSecondSearch.Core.csproj" />
   </ItemGroup>
+  <Target Name="RemovePublishSymbols" AfterTargets="Publish">
+    <ItemGroup>
+      <PublishSymbol Include="$(PublishDir)**\*.pdb" />
+    </ItemGroup>
+    <Delete Files="@(PublishSymbol)" />
+  </Target>
 </Project>

@@ -51,20 +51,19 @@ public sealed class IndexService : IDisposable
         if (loaded != null)
         {
             Current = loaded;
-            Status = "Loaded " + loaded.LiveCount.ToString("N0") + " names from the saved index";
+            SetStatus("Loaded " + loaded.LiveCount.ToString("N0") + " names from the saved index");
         }
         else if (Settings.FolderIndexes.Count == 0 && _sessionRoots.Count == 0)
         {
             Current = new LiveCatalog();
-            Status = "Add folders to index. Startup does not scan the disks.";
+            SetStatus("Add folders to index. Startup does not scan the disks.");
         }
         else
         {
             Current = new LiveCatalog();
-            Status = "No saved index yet. Rebuild to scan the folders you added.";
+            SetStatus("No saved index yet. Rebuild to scan the folders you added.");
         }
 
-        Note(Status);
         Updated?.Invoke();
     }
 
@@ -189,8 +188,7 @@ public sealed class IndexService : IDisposable
                 var watcher = new FileSystemWatcher(root)
                 {
                     IncludeSubdirectories = true,
-                    NotifyFilter = NotifyFilters.FileName | NotifyFilters.DirectoryName | NotifyFilters.Size |
-                                   NotifyFilters.LastWrite | NotifyFilters.CreationTime | NotifyFilters.Attributes,
+                    NotifyFilter = NotifyFilters.FileName | NotifyFilters.DirectoryName,
                     InternalBufferSize = 64 * 1024,
                     EnableRaisingEvents = true
                 };
@@ -259,7 +257,7 @@ public sealed class IndexService : IDisposable
         {
             try
             {
-                await Task.Delay(350);
+                await Task.Delay(1000);
             }
             catch
             {

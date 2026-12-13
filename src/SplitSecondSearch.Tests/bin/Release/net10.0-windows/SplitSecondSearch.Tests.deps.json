@@ -8,17 +8,17 @@
     ".NETCoreApp,Version=v10.0": {
       "SplitSecondSearch.Tests/1.0.0": {
         "dependencies": {
-          "SplitSecondSearch.Core": "1.0.0"
+          "SplitSecondSearch.Core": "1.0.4"
         },
         "runtime": {
           "SplitSecondSearch.Tests.dll": {}
         }
       },
-      "SplitSecondSearch.Core/1.0.0": {
+      "SplitSecondSearch.Core/1.0.4": {
         "runtime": {
           "SplitSecondSearch.Core.dll": {
-            "assemblyVersion": "1.0.0.0",
-            "fileVersion": "1.0.0.0"
+            "assemblyVersion": "1.0.4.0",
+            "fileVersion": "1.0.4.0"
           }
         }
       }
@@ -30,7 +30,7 @@
       "serviceable": false,
       "sha512": ""
     },
-    "SplitSecondSearch.Core/1.0.0": {
+    "SplitSecondSearch.Core/1.0.4": {
       "type": "project",
       "serviceable": false,
       "sha512": ""

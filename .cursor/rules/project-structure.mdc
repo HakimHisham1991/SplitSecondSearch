@@ -1,0 +1,78 @@
+---
+description: Standard solution layout for every new app (Core / App / Tests, one root namespace)
+alwaysApply: true
+---
+
+# Project Structure Policy
+
+**MANDATORY** for every new app and every restructure. Do not invent a different layout. If an existing project does not match, say so and propose the migration before adding features.
+
+`<Name>` is the app name in PascalCase, for example `SplitSecondSearch`.
+
+## Layout
+
+```
+<Name>/
+  <Name>.slnx                  solution file at the repo root
+  README.md
+  CHANGELOG.md
+  .gitignore
+  .cursor/rules/               copy of these rules
+  src/
+    <Name>.Core/               logic only, no UI
+    <Name>.App/                WPF front end (WinExe)
+    <Name>.Tests/              console test runner (Exe)
+    ICON/                      app icon sources (.ico, .png)
+```
+
+The solution file lists all three projects under a `/src/` folder.
+
+## Projects
+
+### `<Name>.Core`
+- Class library. Contains all business logic, parsing, decoding, storage, settings model, and anything that can run without a window.
+- Must NOT reference WPF or WinForms (`UseWPF` and `UseWindowsForms` stay off). If code needs a UI type, it belongs in App.
+- `AssemblyName` = `<Name>.Core`.
+
+### `<Name>.App`
+- `OutputType` = `WinExe`, `UseWPF` = true.
+- Contains `App.xaml`, windows, dialogs, tray, shell integration, and UI helpers.
+- References Core with a `ProjectReference`. Core never references App.
+- `AssemblyName` = `<Name>` so the exe is `<Name>.exe`.
+- Application icon comes from `..\ICON\<Name>.ico`.
+- Embedded or copied data files (XML, templates) live in the project that uses them.
+
+### `<Name>.Tests`
+- `OutputType` = `Exe`, a plain console runner with no test framework unless asked.
+- References Core only, never App.
+- Each test is a named case run from `Program.Main`. Exit code 0 means all passed, 1 means any failed.
+- Add or update tests for every change to Core logic.
+
+## Namespaces and files
+
+- **One root namespace**: `<Name>`. Core and App both use `namespace <Name>;` (file-scoped). Tests use `<Name>.Tests`.
+- Do NOT create sub-namespaces per folder (no `<Name>.Decoding`, `<Name>.Ui`).
+- Keep files flat inside each project. Add a subfolder only when a project passes about 25 files, and keep the namespace unchanged.
+- One main type per file, file named after the type. Large types may be split as `Type.Part.cs`.
+- Each of Core and App has a `GlobalUsings.cs` for shared usings.
+
+## Common project settings
+
+All projects: `net10.0-windows`, `Nullable` enabled, `ImplicitUsings` enabled, `RootNamespace` = `<Name>`.
+
+## Versioning
+
+- Keep `<Version>` equal in Core and App `.csproj`, plus `README.md` and `CHANGELOG.md`.
+- Follow the semantic versioning and changelog rule in `revision-control.mdc`.
+
+## Publishing
+
+- Publish profiles go in `src/<Name>.App/Properties/PublishProfiles/`.
+- Build output (`bin/`, `obj/`, `publish/`, `release/`) is never committed. Keep it in `.gitignore`.
+
+## Rules for the agent
+
+1. New app: create the solution and all three projects first, then add features.
+2. New code goes in Core unless it touches UI. When unsure, put it in Core.
+3. Never add a second solution layout, a project at the repo root, or per-folder namespaces.
+4. Before finishing, run `dotnet build` on the solution and `dotnet run --project src/<Name>.Tests`. Both must pass.
