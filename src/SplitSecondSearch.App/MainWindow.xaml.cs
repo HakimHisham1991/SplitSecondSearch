@@ -723,12 +723,43 @@ public partial class MainWindow : Window
 
     void ShowAbout(object sender, RoutedEventArgs e)
     {
-        MessageBox.Show(this,
-            "SplitSecondSearch " + ProductVersion + "\n\nInstant file search from a local index. Startup loads the saved database and does not scan the disks. Add folders such as C:\\ or D:\\ under Options, Indexes, and the scan runs when you click OK.\n\nThe program is one self-contained exe. No network connection is required.\n\nDatabase: " + PortablePaths.CatalogFile(_app.Settings),
-            "About SplitSecondSearch",
-            MessageBoxButton.OK,
-            MessageBoxImage.Information);
+        var text = "SplitSecondSearch " + ProductVersion + "\n\nInstant file search from a local index. Startup loads the saved database and does not scan the disks. Add folders such as C:\\ or D:\\ under Options, Indexes, and the scan runs when you click OK.\n\nThe program is one self-contained exe. No network connection is required.\n\nDatabase: " + PortablePaths.CatalogFile(_app.Settings) + "\n\n" + MitLicense;
+        var box = new System.Windows.Controls.TextBox
+        {
+            Text = text,
+            IsReadOnly = true,
+            TextWrapping = System.Windows.TextWrapping.Wrap,
+            VerticalScrollBarVisibility = System.Windows.Controls.ScrollBarVisibility.Auto,
+            FontFamily = new System.Windows.Media.FontFamily("Segoe UI"),
+            FontSize = 14,
+            Padding = new System.Windows.Thickness(16),
+            BorderThickness = new System.Windows.Thickness(0),
+            Background = System.Windows.Media.Brushes.White
+        };
+        new Window
+        {
+            Title = "About SplitSecondSearch",
+            Icon = AppIcon.Image,
+            Content = box,
+            Width = 640,
+            Height = 520,
+            Owner = this,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            ShowInTaskbar = false
+        }.ShowDialog();
     }
+
+    const string MitLicense = """
+        MIT License
+
+        Copyright (c) 2026 Abdul Hakim Mohd Hisham
+
+        Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+        The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+        THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+        """;
 
     void ExitApp(object sender, RoutedEventArgs e)
     {

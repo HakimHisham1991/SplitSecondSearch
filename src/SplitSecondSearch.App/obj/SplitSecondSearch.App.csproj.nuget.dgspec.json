@@ -5,7 +5,7 @@
   },
   "projects": {
     "C:\\Users\\Public\\Documents\\SplitSecondSearch\\SplitSecondSearch\\src\\SplitSecondSearch.App\\SplitSecondSearch.App.csproj": {
-      "version": "1.0.5",
+      "version": "1.0.6",
       "restore": {
         "projectUniqueName": "C:\\Users\\Public\\Documents\\SplitSecondSearch\\SplitSecondSearch\\src\\SplitSecondSearch.App\\SplitSecondSearch.App.csproj",
         "projectName": "SplitSecondSearch",
@@ -394,7 +394,7 @@
       }
     },
     "C:\\Users\\Public\\Documents\\SplitSecondSearch\\SplitSecondSearch\\src\\SplitSecondSearch.Core\\SplitSecondSearch.Core.csproj": {
-      "version": "1.0.5",
+      "version": "1.0.6",
       "restore": {
         "projectUniqueName": "C:\\Users\\Public\\Documents\\SplitSecondSearch\\SplitSecondSearch\\src\\SplitSecondSearch.Core\\SplitSecondSearch.Core.csproj",
         "projectName": "SplitSecondSearch.Core",

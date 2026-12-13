@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("SplitSecondSearch.Tests")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+68de62420e1a365373e41b1e4dc3a38182986f44")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+0af5d01bfbca291e2b68aebf7d72d88644ded88f")]
 [assembly: System.Reflection.AssemblyProductAttribute("SplitSecondSearch.Tests")]
 [assembly: System.Reflection.AssemblyTitleAttribute("SplitSecondSearch.Tests")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

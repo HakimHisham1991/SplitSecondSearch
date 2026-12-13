@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.0.6] - 2026-12-13
+
+### Added
+- The About window includes the MIT License and the copyright notice for Abdul Hakim Mohd Hisham.
+
 ## [1.0.5] - 2026-12-13
 
 ### Changed
@@ -47,6 +52,7 @@
 - A self-contained `release` folder that runs without installing .NET.
 - The application icon from `src\ICON\SplitSecondSearch.ico` on the exe, the window, and the tray.
 
+[1.0.6]: https://github.com/compare/v1.0.5...v1.0.6
 [1.0.5]: https://github.com/compare/v1.0.4...v1.0.5
 [1.0.4]: https://github.com/compare/v1.0.3...v1.0.4
 [1.0.3]: https://github.com/compare/v1.0.2...v1.0.3
